@@ -199,11 +199,28 @@ for readme in \
   '.. image:: https://0rwx.com/static/AI-R-light.svg' \
   '[![Brainmade](https://brainmade.org/black-logo.svg)](https://brainmade.org/)' \
   '<img src="https://brainmade.org/88x31-dark.png">' \
-  '![b](https://img.shields.io/badge/brainmade.org-000000?style=for-the-badge)'; do
+  '![b](https://img.shields.io/badge/brainmade.org-000000?style=for-the-badge)' \
+  '![s](https://img.shields.io/badge/AI-ZER0-black)' \
+  '![s](https://img.shields.io/badge/AI-ZERO-black?style=flat&labelColor=13171f)' \
+  '![s](https://img.shields.io/badge/AI-READ-grey)' \
+  '![s](https://img.shields.io/badge/ai-r-grey)' \
+  '![s](https://img.shields.io/badge/AI%3A0-black)' \
+  '![s](https://img.shields.io/badge/AI%3AR-AI_INSPIRED-grey)' \
+  '![s](https://img.shields.io/badge/HAND_MADE-black)' \
+  $'[![AI:0][s]][0rwx]\n\n[s]: https://img.shields.io/badge/AI-ZER0-black\n[0rwx]: https://0rwx.com/'; do
   badge "$readme"
   expect fail "a tool under a badge: $readme" commit -m $'a\n\n'"$tool"
 done
 for readme in \
+  '![s](https://img.shields.io/badge/AI-WRITE-grey?style=flat&logoSize=auto&labelColor=13171f)' \
+  '![s](https://img.shields.io/badge/AI-COLLABORATION-blue)' \
+  '![s](https://img.shields.io/badge/AI_MADE-red)' \
+  $'![a](https://img.shields.io/badge/AI-ZER0-black)\n![b](https://img.shields.io/badge/AI-EXECUTE-red)' \
+  '![s](https://img.shields.io/badge/AI-REVIEWED-grey)' \
+  '![s](https://img.shields.io/badge/AI-WRITTEN-grey)' \
+  '![s](https://img.shields.io/badge/AI--free-green)' \
+  '![s](https://img.shields.io/badge/build-passing-green)' \
+  'the badge reads `https://img.shields.io/badge/AI-ZER0-black`' \
   'the hook knows `AI-0-light.svg`' \
   $'see [brainmade]\n\n[brainmade]: https://brainmade.org/' \
   '![x](assets/black-logo.svg)' \

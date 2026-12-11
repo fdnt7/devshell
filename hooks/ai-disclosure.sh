@@ -75,8 +75,9 @@ fi
 # The README being committed may declare for every commit: a badge
 # saying AI writes none of the work means no commit needs a trailer,
 # and one crediting a tool contradicts it. That is a 0rwx badge for AI:0
-# or AI:R, or a brainmade one, which 0rwx files under AI:R. Neither
-# gives markup to embed, so a badge is known by its image's URL, and
+# or AI:R, or a brainmade one, which 0rwx files under AI:R, as either's
+# own images or a shields.io badge. Neither gives markup to embed, so a
+# badge is known by its image's URL, and
 # only where an image goes, not when prose mentions it: after `](` or
 # `]:` in Markdown, in src or srcset in HTML, or after `image::` in
 # reStructuredText.
@@ -87,6 +88,34 @@ while IFS= read -r readme; do
     true)$'\n'
 done < <(git ls-files --cached -- ':(icase)README*')
 
+# Print the 0rwx levels a shields.io badge's text names, in 0rwx's own
+# words: AI and the level, as label and message (AI-WRITE) or as a code
+# (AI:W), or the level's label (AI COLLABORATION). The text is in the
+# path, as label-message-colour, where -- and __ are a dash and an
+# underscore, _ is a space, and %XX is escaped.
+shields() {
+  local path=${1#*img.shields.io/badge/} fields text
+  path=${path%%[?#]*}
+  path=${path//--/$'\1'}
+  path=${path//__/$'\2'}
+  IFS=- read -ra fields <<<"${path//_/ }"
+  [ "${#fields[@]}" -ge 2 ] || return 0
+  unset 'fields[-1]'
+  text=${fields[*]}
+  text=${text//$'\1'/-}
+  text=${text//$'\2'/_}
+  printf -v text '%b' "${text//%/\\x}"
+  text=${text,,}
+
+  local lead='(^|[^a-z])ai[: ]+' end='([^a-z0-9]|$)'
+  local zero="${lead}(0|zer0|zero)$end" read="${lead}(r|read)$end"
+  local write="${lead}(w|write)$end" execute="${lead}(x|execute)$end"
+  if [[ $text =~ $zero || $text == *"hand made"* ]]; then echo 0; fi
+  if [[ $text =~ $read || $text == *"ai inspired"* ]]; then echo r; fi
+  if [[ $text =~ $write || $text == *"ai collaboration"* ]]; then echo w; fi
+  if [[ $text =~ $execute || $text == *"ai made"* ]]; then echo x; fi
+}
+
 levels=
 while IFS= read -r url; do
   url=${url,,}
@@ -96,6 +125,8 @@ while IFS= read -r url; do
   elif [[ $url =~ brainmade\.org/([^?#]*/)?(black-logo|white-logo|88x31-[a-z]+)\.(svg|png)([?#].*)?$ ]] ||
     [[ $url == *img.shields.io/badge/brainmade* ]]; then
     levels+=b
+  elif [[ $url == *img.shields.io/badge/* ]]; then
+    levels+=$(shields "$url")
   fi
 done <<<"$urls"
 

@@ -132,8 +132,11 @@ The hook reads the README being committed, at the repository root, and knows a
 badge by its image's URL where an image is embedded, in Markdown, HTML or
 reStructuredText; a mention in prose doesn't count. 0rwx's images count wherever
 they're hosted, by their file names such as `AI-0-light.svg`. brainmade's plain
-names count only from `brainmade.org`, or as its shields.io badge. A badge for
-`AI:W` or `AI:X` beside them cancels the declaration.
+names count only from `brainmade.org`, or as its shields.io badge. A shields.io
+badge counts for 0rwx when its text names a level in 0rwx's words: `AI` and the
+level as label and message, such as `AI-ZER0` or `AI-READ`, a code such as
+`AI:0`, or the level's label, such as `HAND MADE`. A badge for `AI:W` or `AI:X`
+beside them cancels the declaration.
 
 Commits bringing no new content need no declaration:
 
