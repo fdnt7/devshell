@@ -1,5 +1,7 @@
 # devshell
 
+[![AI:W WRITE][ai-w]][0rwx]
+
 My dev shell for every project, with my git hooks, packaged as a Nix flake. A
 project takes it as an input instead of spelling the setup out, and gets:
 
@@ -249,6 +251,7 @@ extend-ignore-re = [
 
 [0rwx]: https://0rwx.com/
 [aea4f3d]: https://github.com/fdnt7/devshell/commit/aea4f3dc22af9b11921446ef8ffa4549c1e97f13
+[ai-w]: https://img.shields.io/badge/AI-WRITE-grey?style=flat&logoSize=auto&labelColor=13171f
 [brainmade]: https://brainmade.org/
 [nixpkgs-ai]: https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy
 [treefmt-nix]: https://github.com/numtide/treefmt-nix
