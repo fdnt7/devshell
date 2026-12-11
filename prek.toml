@@ -8,7 +8,7 @@ repo = "local"
 
 [[repos.hooks]]
 id = "ai-disclosure"
-name = "AI disclosure"
+name = "ai disclosure"
 entry = "ai-disclosure"
 language = "system"
 stages = ["commit-msg"]

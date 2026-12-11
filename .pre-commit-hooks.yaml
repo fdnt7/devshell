@@ -2,7 +2,7 @@
 # from lib.mkOutputs fills: these commands, and treefmt built from the
 # repository's own formatters. See README.md.
 - id: ai-disclosure
-  name: AI disclosure
+  name: ai disclosure
   description: Require an Assisted-by trailer per AI tool used, or a declaration that none was, and reject agents credited as co-authors.
   entry: ai-disclosure
   language: system
