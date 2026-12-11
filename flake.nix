@@ -17,16 +17,34 @@
     }:
     let
       lib = import ./lib { inherit treefmt-nix; };
+      systems = [ "x86_64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+      outputs = lib.mkOutputs { inherit self nixpkgs systems; } (_: {
+        treefmt = ./treefmt.nix;
+      });
     in
-    lib.mkOutputs { inherit self nixpkgs; } (_: {
-      treefmt = ./treefmt.nix;
-    })
+    outputs
     // {
       inherit lib;
 
       # The hooks' commands, for `nix build` and anyone wanting them alone
-      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (
-        system: lib.hooks nixpkgs.legacyPackages.${system}
+      packages = forAllSystems (system: lib.hooks nixpkgs.legacyPackages.${system});
+
+      # `nix flake check` runs the hooks' tests beside mkOutputs' checks.
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        outputs.checks.${system}
+        // {
+          ai-disclosure =
+            pkgs.runCommand "ai-disclosure-tests" { nativeBuildInputs = [ pkgs.gitMinimal ]; }
+              ''
+                bash ${./tests/ai-disclosure.sh} ${pkgs.lib.getExe self.packages.${system}.ai-disclosure}
+                touch $out
+              '';
+        }
       );
     };
 }

@@ -7,6 +7,13 @@ default_stages = ["pre-commit"]
 repo = "local"
 
 [[repos.hooks]]
+id = "ai-disclosure"
+name = "AI disclosure"
+entry = "ai-disclosure"
+language = "system"
+stages = ["commit-msg"]
+
+[[repos.hooks]]
 id = "ascii-only"
 name = "ascii only"
 entry = "ascii-only"
@@ -24,13 +31,6 @@ stages = ["commit-msg"]
 id = "commit-msg-length"
 name = "commit message 50/72"
 entry = "commit-msg-length"
-language = "system"
-stages = ["commit-msg"]
-
-[[repos.hooks]]
-id = "no-co-authors"
-name = "no co-authors"
-entry = "no-co-authors"
 language = "system"
 stages = ["commit-msg"]
 

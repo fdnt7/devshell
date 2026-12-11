@@ -43,18 +43,19 @@ default_stages = ["pre-commit"]
 repo = "https://github.com/fdnt7/devshell"
 rev = "<commit>"
 hooks = [
+  { id = "ai-disclosure" },
   { id = "ascii-only" },
   { id = "cog-verify" },
   { id = "commit-msg-length" },
-  { id = "no-co-authors" },
   { id = "treefmt" },
   { id = "typos" },
   { id = "typos-commit-msg" },
 ]
 ```
 
-Add `.envrc` (`use flake`), and `typos.toml` or `ascii-only.toml` when the
-project needs exceptions. Then, once: `direnv allow` and `prek install`.
+Add `.envrc` (`use flake`), and `typos.toml`, `ascii-only.toml` or
+`ai-disclosure.toml` when the project needs exceptions. Then, once:
+`direnv allow` and `prek install`.
 
 The flake input decides which version of the commands runs, and `rev` only which
 hooks are listed. `nix flake update devshell` brings in changes made here;
@@ -65,13 +66,102 @@ command.
 
 | Hook                | Stage      | What it checks                                                                      |
 | ------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| `ai-disclosure`     | commit-msg | An `Assisted-by` trailer per AI tool used, or a declaration that none was           |
 | `ascii-only`        | pre-commit | No non-ASCII characters, except those an allowlist opts in                          |
 | `cog-verify`        | commit-msg | A Conventional Commits message, by `cog.toml` if there is one                       |
 | `commit-msg-length` | commit-msg | A subject of at most 50 characters, a blank line after it, and a body wrapped at 72 |
-| `no-co-authors`     | commit-msg | No `Co-authored-by` trailers, for repositories with one author                      |
 | `treefmt`           | pre-commit | No file that the repository's treefmt would change, or neither formats nor excludes |
 | `typos`             | pre-commit | No spelling mistakes, by `typos.toml`, reported but not fixed                       |
 | `typos-commit-msg`  | commit-msg | The same, for the commit message                                                    |
+
+### `ai-disclosure`
+
+AI use is disclosed the way [nixpkgs asks for it][nixpkgs-ai]: one trailer per
+tool, with the tool and the model, at the end of the message. nixpkgs' policy
+also sets the scope, such as autocompletion of boilerplate not counting.
+
+```
+Assisted-by: Claude Code (Claude Opus 5.5)
+```
+
+Like nixpkgs, a commit that used no AI needs no trailer; unlike it, the hook
+won't let one go by unnoticed. It refuses a commit without `Assisted-by` until
+its author declares that no AI was used, either way:
+
+- ending the message with `Assisted-by: none`, which stays in the history;
+- committing with `ASSISTED_BY=none` in the environment, such as
+  `ASSISTED_BY=none git commit`.
+
+It's an honour system: nobody can forget to disclose, and declaring none falsely
+breaks the policy. From the commit that adds the hook on, then, a commit without
+a trailer declares that no AI was used, and before it, says nothing either way.
+A project adopting the hook should say so, naming that commit.
+
+A declaration of none counts only from outside an agent. Inside one, the hook
+asks for a trailer naming a tool, even for an empty commit or a clean merge. It
+knows an agent by a variable it sets in its shell; only Claude Code's,
+`CLAUDECODE` and `AI_AGENT`, are built in, and other agents count as people
+until their variables are added to `agent-env`, below. Anything run in an
+agent's shell carries them, including a command you type through Claude Code's
+`!`: commit from your own terminal to declare none.
+
+A project where AI writes none of the work can declare it in public, with a
+badge in its README: [0rwx] for `AI:0` or `AI:R`, or [brainmade], which 0rwx
+files under `AI:R`. Each committer then declares once instead of per commit: the
+first commit without a trailer is refused, and committing it with
+`ASSISTED_BY=none` agrees to the badge, after which a commit of theirs without a
+trailer declares no AI. The agreement is kept in the clone's git config, under
+`ai-disclosure.agreed`, as the committer's email and the badge, so another
+person, or a changed badge, is asked again. `Assisted-by: none` still declares
+for a single commit, without agreeing.
+
+A trailer naming a tool, or a commit from an agent, contradicts the badge and
+fails until one of them changes.
+
+The hook reads the README being committed, at the repository root, and knows a
+badge by its image's URL where an image is embedded, in Markdown, HTML or
+reStructuredText; a mention in prose doesn't count. 0rwx's images count wherever
+they're hosted, by their file names such as `AI-0-light.svg`. brainmade's plain
+names count only from `brainmade.org`, or as its shields.io badge. A badge for
+`AI:W` or `AI:X` beside them cancels the declaration.
+
+Commits bringing no new content need no declaration:
+
+- a merge that git resolved by itself; resolving conflicts, or editing the
+  result, does need one;
+- a change to the message alone, such as `git commit --amend` or a reword in
+  `git rebase -i`, as long as it keeps HEAD's `Assisted-by` trailers. A new
+  empty commit after an AI-assisted one is told apart from this only by
+  declaring none.
+
+`git rebase`, `git cherry-pick` and `git revert` don't run the hook; the commits
+they copy keep their trailers. That includes conflicts resolved along the way:
+an AI resolving them goes unasked, so amend its trailer in by hand.
+
+The hook judges the commit being made, from the index and the merge in progress,
+so it can't be run over commits that already exist, such as in CI: each would
+look like a change to the message alone.
+
+`Co-authored-by` stays for people. One that credits a known agent fails, since
+agents often add themselves there by default, and forges then show the agent as
+an author of every commit. Agents are told apart by email, not name, since a
+person can be named Claude. The hook knows Claude Code, Cursor, GitHub Copilot
+and any GitHub App bot (`[bot]@users.noreply.github.com`).
+
+Add agents with an `ai-disclosure.toml` at the repository root: emails, each
+matched case-insensitively anywhere in a `Co-authored-by` trailer, and variables
+set in an agent's shell:
+
+```toml
+agent-emails = ["agent@example.com"]
+agent-env = ["SOME_AGENT"]
+```
+
+To keep it elsewhere, pass its path:
+
+```toml
+hooks = [{ id = "ai-disclosure", args = ["--config", "path/to/ai-disclosure.toml"] }]
+```
 
 ### `ascii-only`
 
@@ -149,4 +239,7 @@ extend-ignore-re = [
 ]
 ```
 
+[0rwx]: https://0rwx.com/
+[brainmade]: https://brainmade.org/
+[nixpkgs-ai]: https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy
 [treefmt-nix]: https://github.com/numtide/treefmt-nix

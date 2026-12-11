@@ -1,6 +1,12 @@
 # The hooks run commands from the repository's PATH, which the dev shell
 # from lib.mkOutputs fills: these commands, and treefmt built from the
 # repository's own formatters. See README.md.
+- id: ai-disclosure
+  name: AI disclosure
+  description: Require an Assisted-by trailer per AI tool used, or a declaration that none was, and reject agents credited as co-authors.
+  entry: ai-disclosure
+  language: system
+  stages: [commit-msg]
 - id: ascii-only
   name: ascii only
   description: Reject non-ASCII characters, except those an allowlist opts in.
@@ -17,12 +23,6 @@
   name: commit message 50/72
   description: Hold the subject to 50 characters and wrap the body at 72.
   entry: commit-msg-length
-  language: system
-  stages: [commit-msg]
-- id: no-co-authors
-  name: no co-authors
-  description: Reject co-author trailers, for repositories with one author.
-  entry: no-co-authors
   language: system
   stages: [commit-msg]
 - id: treefmt

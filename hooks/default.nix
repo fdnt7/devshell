@@ -4,12 +4,23 @@
 {
   cocogitto,
   gawk,
+  gitMinimal,
   gnugrep,
   taplo,
   typos,
   writeShellApplication,
 }:
 {
+  ai-disclosure = writeShellApplication {
+    name = "ai-disclosure";
+    runtimeInputs = [
+      gitMinimal
+      gnugrep
+      taplo
+    ];
+    text = builtins.readFile ./ai-disclosure.sh;
+  };
+
   ascii-only = writeShellApplication {
     name = "ascii-only";
     runtimeInputs = [
@@ -24,12 +35,6 @@
     name = "commit-msg-length";
     runtimeInputs = [ gawk ];
     text = ''exec awk -f ${./commit-msg-length.awk} "$@"'';
-  };
-
-  no-co-authors = writeShellApplication {
-    name = "no-co-authors";
-    runtimeInputs = [ gnugrep ];
-    text = builtins.readFile ./no-co-authors.sh;
   };
 
   treefmt-check = writeShellApplication {
