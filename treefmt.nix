@@ -2,8 +2,12 @@
 # (mdformat, nixfmt, shfmt for .envrc, taplo).
 {
   programs = {
-    # Tables and the rest of GitHub's Markdown, which mdformat would mangle
-    mdformat.plugins = ps: [ ps.mdformat-gfm ];
+    # Tables and the rest of GitHub's Markdown, which mdformat would mangle,
+    # and footnotes, which it would escape
+    mdformat.plugins = ps: [
+      ps.mdformat-gfm
+      ps.mdformat-footnote
+    ];
     shfmt.includes = [ "*.sh" ];
     yamlfmt.enable = true;
   };

@@ -1,6 +1,6 @@
 # devshell
 
-[![AI:W WRITE][ai-w]][0rwx]
+[![AI:W WRITE][ai-w]][0rwx][^ai]
 
 My dev shell for every project, with my git hooks, packaged as a Nix flake. A
 project takes it as an input instead of spelling the setup out, and gets:
@@ -103,9 +103,8 @@ its author declares that no AI was used, either way:
 It's an honour system: nobody can forget to disclose, and declaring none falsely
 breaks the policy. From the commit that adds the hook on, then, a commit without
 a trailer declares that no AI was used, and before it, says nothing either way.
-A project adopting the hook should say so, naming that commit. This repository
-did in [aea4f3d]: its commits from then on disclose, and those before it don't
-say.
+A project adopting the hook should say so, naming that commit, as this
+repository does.[^ai]
 
 A declaration of none counts only from outside an agent. Inside one, the hook
 asks for a trailer naming a tool, even for an empty commit or a clean merge. It
@@ -251,6 +250,9 @@ extend-ignore-re = [
   '\b[0-9a-f]{7,40}\b',
 ]
 ```
+
+[^ai]: Commits disclose AI use from [`aea4f3d`][aea4f3d] on, by
+    [ai-disclosure](#ai-disclosure); earlier ones don't say.
 
 [0rwx]: https://0rwx.com/
 [aea4f3d]: https://github.com/fdnt7/devshell/commit/aea4f3dc22af9b11921446ef8ffa4549c1e97f13
