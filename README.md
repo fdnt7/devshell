@@ -4,7 +4,8 @@ My dev shell for every project, with my git hooks, packaged as a Nix flake. A
 project takes it as an input instead of spelling the setup out, and gets:
 
 - a dev shell with interactive bash, the commands behind the hooks below, prek
-  and treefmt, plus its own tools;
+  and treefmt, plus its own tools, which installs the hooks `prek.toml` asks for
+  on entering;
 - `nix fmt` and a formatting check in `nix flake check`, through treefmt-nix:
   mdformat, nixfmt, taplo, and shfmt for `.envrc`.
 
@@ -55,7 +56,12 @@ hooks = [
 
 Add `.envrc` (`use flake`), and `typos.toml`, `ascii-only.toml` or
 `ai-disclosure.toml` when the project needs exceptions. Then, once:
-`direnv allow` and `prek install`.
+`direnv allow`.
+
+Entering the shell runs `prek install`, which installs the git hooks, or
+refreshes them after a flake update: they run prek by its store path, which goes
+stale. A git hook the project had of its own is kept as `<hook>.legacy`, and
+still runs.
 
 The flake input decides which version of the commands runs, and `rev` only which
 hooks are listed. `nix flake update devshell` brings in changes made here;

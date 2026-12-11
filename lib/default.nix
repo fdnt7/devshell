@@ -23,7 +23,8 @@ rec {
   #
   #   packages  tools for its dev shell
   #   treefmt   a treefmt-nix module merged into ./treefmt.nix
-  #   ...       anything else goes to mkShell as it is (env, shellHook)
+  #   shellHook run after the shell's own, which installs the git hooks
+  #   ...       anything else goes to mkShell as it is, such as env
   mkOutputs =
     {
       self,
@@ -63,6 +64,19 @@ rec {
                 treefmt.config.build.wrapper
               ]
               ++ args.packages or [ ];
+
+              # Install the git hooks the project's prek.toml asks for,
+              # or refresh them: they run prek by its store path, which
+              # a flake update leaves stale. Outside a git checkout, or
+              # in one without prek.toml, nothing happens.
+              shellHook = ''
+                if command -v git >/dev/null &&
+                  root=$(git rev-parse --show-toplevel 2>/dev/null) &&
+                  [ -f "$root/prek.toml" ]; then
+                  ${pkgs.lib.getExe pkgs.prek} install -q -C "$root" || true
+                fi
+              ''
+              + args.shellHook or "";
             }
           );
         }
