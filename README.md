@@ -58,7 +58,8 @@ project needs exceptions. Then, once: `direnv allow` and `prek install`.
 
 The flake input decides which version of the commands runs, and `rev` only which
 hooks are listed. `nix flake update devshell` brings in changes made here;
-`prek autoupdate` is needed only when a hook is added or renamed.
+`prek autoupdate` is needed only when a hook is added, renamed, or runs another
+command.
 
 ## Hooks
 
@@ -68,7 +69,7 @@ hooks are listed. `nix flake update devshell` brings in changes made here;
 | `cog-verify`        | commit-msg | A Conventional Commits message, by `cog.toml` if there is one                       |
 | `commit-msg-length` | commit-msg | A subject of at most 50 characters, a blank line after it, and a body wrapped at 72 |
 | `no-co-authors`     | commit-msg | No `Co-authored-by` trailers, for repositories with one author                      |
-| `treefmt`           | pre-commit | No file that the repository's treefmt would change                                  |
+| `treefmt`           | pre-commit | No file that the repository's treefmt would change, or neither formats nor excludes |
 | `typos`             | pre-commit | No spelling mistakes, by `typos.toml`, reported but not fixed                       |
 | `typos-commit-msg`  | commit-msg | The same, for the commit message                                                    |
 
@@ -112,6 +113,18 @@ checked, since git strips them.
 The command is the repository's own treefmt wrapper, which [treefmt-nix] builds
 from the default formatters in `lib/treefmt.nix` and the repository's own
 additions. treefmt has no official hook to use instead.
+
+A staged file that no formatter matches fails the hook too, so each new kind of
+file gets a formatter, or an exclude that says it is left alone on purpose, in
+the `treefmt` module:
+
+```nix
+{
+  settings.global.excludes = [ "*.awk" ];
+}
+```
+
+treefmt-nix already excludes some files, such as lock files and `.gitignore`.
 
 ### `typos`
 

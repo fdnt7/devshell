@@ -27,8 +27,8 @@
   stages: [commit-msg]
 - id: treefmt
   name: treefmt
-  description: Fail when the repository's treefmt would change a file.
-  entry: treefmt --no-cache --fail-on-change
+  description: Fail when the repository's treefmt would change a file, or neither formats nor excludes it.
+  entry: treefmt-check
   language: system
 - id: typos
   name: typos

@@ -37,7 +37,7 @@ stages = ["commit-msg"]
 [[repos.hooks]]
 id = "treefmt"
 name = "treefmt"
-entry = "treefmt --no-cache --fail-on-change"
+entry = "treefmt-check"
 language = "system"
 
 [[repos.hooks]]

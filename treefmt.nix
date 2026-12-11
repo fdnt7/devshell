@@ -7,4 +7,7 @@
     shfmt.includes = [ "*.sh" ];
     yamlfmt.enable = true;
   };
+
+  # No awk formatter keeps comments where they are
+  settings.global.excludes = [ "*.awk" ];
 }

@@ -1,5 +1,6 @@
 # Each hook as a command, with what it needs on its PATH. treefmt is not
-# here: each repository's wrapper carries its own treefmt.nix.
+# here: each repository's wrapper carries its own treefmt.nix, so
+# treefmt-check runs the one the dev shell puts on PATH.
 {
   cocogitto,
   gawk,
@@ -29,6 +30,12 @@
     name = "no-co-authors";
     runtimeInputs = [ gnugrep ];
     text = builtins.readFile ./no-co-authors.sh;
+  };
+
+  treefmt-check = writeShellApplication {
+    name = "treefmt-check";
+    runtimeInputs = [ gnugrep ];
+    text = builtins.readFile ./treefmt-check.sh;
   };
 
   # As nixpkgs has them: cog.toml and typos.toml are all their
