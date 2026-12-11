@@ -101,7 +101,9 @@ its author declares that no AI was used, either way:
 It's an honour system: nobody can forget to disclose, and declaring none falsely
 breaks the policy. From the commit that adds the hook on, then, a commit without
 a trailer declares that no AI was used, and before it, says nothing either way.
-A project adopting the hook should say so, naming that commit.
+A project adopting the hook should say so, naming that commit. This repository
+did in [aea4f3d]: its commits from then on disclose, and those before it don't
+say.
 
 A declaration of none counts only from outside an agent. Inside one, the hook
 asks for a trailer naming a tool, even for an empty commit or a clean merge. It
@@ -246,6 +248,7 @@ extend-ignore-re = [
 ```
 
 [0rwx]: https://0rwx.com/
+[aea4f3d]: https://github.com/fdnt7/devshell/commit/aea4f3dc22af9b11921446ef8ffa4549c1e97f13
 [brainmade]: https://brainmade.org/
 [nixpkgs-ai]: https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy
 [treefmt-nix]: https://github.com/numtide/treefmt-nix
